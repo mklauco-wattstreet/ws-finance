@@ -23,6 +23,7 @@ from happening again:
 
 import os
 import re
+import sys
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN", "")
 
@@ -113,35 +114,54 @@ def _before_send(event, hint):
     return event
 
 
+def _disable_sentry(exc):
+    """Sentry could not be used: say so in the log and let the script run without it.
+
+    On 2026-12-30 an image rebuild installed sentry-sdk 3, which no longer knew two of
+    the options below, and every pipeline crashed on this import.
+    """
+    global SENTRY_DSN
+    text = f"{type(exc).__name__}: {exc}".replace(SENTRY_DSN, "***")
+    print(f"SENTRY DISABLED, running without error tracking - {text}", file=sys.stderr, flush=True)
+    SENTRY_DSN = ""
+
+
 if SENTRY_DSN:
-    import logging
+    # Monitoring must never take a pipeline down with it.
+    try:
+        import logging
 
-    import sentry_sdk
-    from sentry_sdk.integrations.logging import LoggingIntegration
+        import sentry_sdk
+        from sentry_sdk.integrations.logging import LoggingIntegration
 
-    sentry_sdk.init(
-        dsn=SENTRY_DSN,
-        send_default_pii=True,
-        enable_logs=True,
-        traces_sample_rate=TRACES_SAMPLE_RATE,
-        before_send=_before_send,
-        integrations=[
-            # Default behaviour, stated explicitly so it is obvious that every
-            # logger.error() call site is a billable event: INFO and above
-            # become breadcrumbs, ERROR and above become issues. Per-area
-            # failures inside a runner loop must therefore log at WARNING -
-            # see BaseRunner.record_area_failure.
-            LoggingIntegration(
-                level=logging.INFO,
-                event_level=logging.ERROR,
-            ),
-        ],
-    )
-    sentry_sdk.set_tag("service", "ws-finance")
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            send_default_pii=True,
+            enable_logs=True,
+            traces_sample_rate=TRACES_SAMPLE_RATE,
+            before_send=_before_send,
+            integrations=[
+                # Default behaviour, stated explicitly so it is obvious that every
+                # logger.error() call site is a billable event: INFO and above
+                # become breadcrumbs, ERROR and above become issues. Per-area
+                # failures inside a runner loop must therefore log at WARNING -
+                # see BaseRunner.record_area_failure.
+                LoggingIntegration(
+                    level=logging.INFO,
+                    event_level=logging.ERROR,
+                ),
+            ],
+        )
+        sentry_sdk.set_tag("service", "ws-finance")
+    except Exception as exc:
+        _disable_sentry(exc)
 
 
 def set_module(name: str):
     """Set the module tag for Sentry events (no-op if Sentry is not active)."""
     if SENTRY_DSN:
-        import sentry_sdk
-        sentry_sdk.set_tag("module", name)
+        try:
+            import sentry_sdk
+            sentry_sdk.set_tag("module", name)
+        except Exception as exc:
+            _disable_sentry(exc)

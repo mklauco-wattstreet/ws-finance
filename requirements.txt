@@ -27,8 +27,8 @@ cryptography>=42.0.0
 # Redis (app/ote_soap/collateral_redis.py)
 redis>=5.0.0
 
-# Monitoring
-sentry-sdk>=2.0.0
+# Monitoring (3.x removed options used in app/sentry_init.py; change both together)
+sentry-sdk>=2.0.0,<3
 
 # Selenium for browser automation
 selenium>=4.15.0
