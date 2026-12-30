@@ -338,7 +338,7 @@ class OteFinancialSecurityTrend(Base):
 
 class OteLimitSnapshot(Base):
     """OTE SOAP report 463 / data 464 SFVOTLIMITS - snapshot of the participant's
-    financial-security limits (migration 086, loaded every 5 minutes by
+    financial-security limits (migration 086, loaded every 2 minutes by
     ote_soap/limits.py).
     One row per snapshot (per participant and commodity), one column per number
     OTE sends; no per-order or per-trade rows. The 19 *_czk columns are plain

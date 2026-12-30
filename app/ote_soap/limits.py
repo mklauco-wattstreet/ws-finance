@@ -7,7 +7,7 @@ One run: request the snapshot, wait for the answer in the OTE queue, parse it,
 pivot it into ONE row per snapshot (per participant and commodity, one column per
 number OTE sends), upsert it with one execute_values statement, write one
 finance.fetch_log row (source "ote", dataset "soap_limit_snapshot"). Scheduled
-every 5 minutes in the crontab.
+every 2 minutes in the crontab.
 
 The parser (limits_parser.py) returns one long row per <Data> value; pivot_rows()
 maps each (data_group, value_type) to its column through VALUE_COLUMNS. Everything
