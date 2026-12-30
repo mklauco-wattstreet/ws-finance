@@ -1,34 +1,73 @@
+# Exact versions, taken from the production container on 2026-12-30 (pip freeze).
+# A rebuild installs exactly these. Upgrade on purpose: change a version here, rebuild,
+# check the logs. New package: add it here with its version, and its own dependencies
+# to the last section.
+
 # Core dependencies
-python-dotenv>=1.0.0
+python-dotenv==1.2.5
 
 # Data processing
-pandas>=2.0.0
-openpyxl>=3.1.0
-numpy>=1.24.0
-scipy>=1.10.0
+pandas==3.1.2
+openpyxl==3.1.5
+numpy==2.4.6
+scipy==1.17.1
 
 # Database
-psycopg2-binary>=2.9.0
-sqlalchemy>=2.0.0
-alembic>=1.13.0
+psycopg2-binary==2.9.13
+sqlalchemy==2.1.10
+alembic==1.20.1
 
 # HTTP (optional - download scripts use stdlib urllib)
-requests>=2.31.0
-brotli>=1.1.0  # Required for Brotli decompression in requests
+requests==2.34.2
+brotli==1.2.1  # Required for Brotli decompression in requests
 
 # OTE force-fetch API (app/api/ote_refresh_api.py, started by entrypoint.sh)
-fastapi>=0.110.0
-uvicorn>=0.29.0
+fastapi==0.170.5
+uvicorn==0.58.0
 
 # OTE SOAP web services (app/ote_soap): XML build/C14N + WS-Security signing
-lxml>=5.2.0
-cryptography>=42.0.0
+lxml==6.2.1
+cryptography==51.0.1
 
 # Redis (app/ote_soap/collateral_redis.py)
-redis>=5.0.0
+redis==8.2.1
 
 # Monitoring (3.x removed options used in app/sentry_init.py; change both together)
-sentry-sdk>=2.0.0,<3
+sentry-sdk==2.78.0
 
 # Selenium for browser automation
-selenium>=4.15.0
+selenium==4.55.0
+
+# Dependencies of the packages above (not imported directly)
+annotated-doc==0.0.7
+annotated-types==0.9.0
+anyio==4.17.0
+attrs==26.1.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+click==8.5.1
+et_xmlfile==2.0.0
+h11==0.16.0
+idna==3.22
+Mako==1.4.3
+MarkupSafe==3.0.4
+opentelemetry-api==1.46.2
+outcome==1.3.0.post0
+packaging==26.4
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+PySocks==1.7.1
+python-dateutil==4.0.0
+sniffio==1.3.1
+sortedcontainers==2.4.0
+starlette==1.11.2
+trio==0.35.0
+trio-websocket==0.12.2
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1
+websocket-client==1.9.2
+wsproto==1.3.2
