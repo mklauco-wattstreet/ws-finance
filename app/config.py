@@ -43,3 +43,9 @@ ENTSOE_CONTROL_AREA_DOMAIN = os.getenv("ENTSOE_CONTROL_AREA_DOMAIN", "10YCZ-CEPS
 # Trader API configuration (for automated expired position liquidation)
 TRADER_API_URL = os.getenv("TRADER_API_URL")
 TRADER_API_TOKEN = os.getenv("TRADER_API_TOKEN")
+
+# Redis (current IM limit, app/ote_soap/collateral_redis.py). No REDIS_HOST = nothing is written.
+REDIS_HOST = os.getenv("REDIS_HOST")
+REDIS_PORT = int(os.getenv("REDIS_PORT") or "6379")
+REDIS_DB = int(os.getenv("REDIS_DB") or "0")
+REDIS_PASSWORD = os.getenv("REDIS_PASSWORD")

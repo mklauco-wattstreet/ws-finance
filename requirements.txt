@@ -24,6 +24,9 @@ uvicorn>=0.29.0
 lxml>=5.2.0
 cryptography>=42.0.0
 
+# Redis (app/ote_soap/collateral_redis.py)
+redis>=5.0.0
+
 # Monitoring
 sentry-sdk>=2.0.0
 

@@ -15,6 +15,9 @@ without a column of its own (bonityCoef, bonityUtilization, other utilization
 market codes, every VatData row) and every value whose currency is not exactly
 CZK goes into the other_values JSON array, so nothing OTE sends is dropped.
 
+The current IM limit also goes to Redis, before the database write
+(collateral_redis.py); a Redis problem is only logged and does not fail the run.
+
 The answer arrives asynchronously in the queue that is emptied one message at a
 time with COMMONREQ 921 (D1.4.4 section 8.1). OTE removes a message from the
 queue once it hands it over, so EVERY picked-up message is saved to
@@ -30,8 +33,9 @@ shared with ote_soap.fetch --collect and ote_soap.exchange_rate; it waits up to
 Usage (inside the container, cwd /app/scripts):
     python3 -m ote_soap.limits [--dry-run] [--debug] [--timeout 60] [--poll 2]
         --dry-run   the request IS sent and the queue IS read (files are saved, the
-                    messages are logged); only the INSERT into ote_limit_snapshot is
-                    skipped and the wide row is printed
+                    messages are logged); only the INSERT into ote_limit_snapshot and
+                    the Redis write are skipped; the wide row and the Redis value
+                    are printed
         --timeout   seconds to wait for our answer after the request was accepted
         --poll      seconds between queue pickups while the queue is empty
 
@@ -62,6 +66,7 @@ from common import setup_logging
 from config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_SCHEMA, DB_USER
 from ote_soap import message_log
 from ote_soap.client import BASE_URL, SIGN_ALG, OteSoapClient, OteSoapError
+from ote_soap.collateral_redis import publish_collateral
 from ote_soap.limits_parser import LimitsFormatError, is_limits_message, parse_limits
 from ote_soap.messages import PRAGUE
 from ote_soap.report import LOCK_WAIT_S, ReportRunError, ask_and_wait
@@ -246,6 +251,7 @@ def execute(args: argparse.Namespace, logger) -> RunResult:
     snapshot_at = rows[0]["snapshot_at"]
     values, other = count_values(rows)
 
+    publish_collateral(rows, logger, dry_run=args.dry_run)
     if args.dry_run:
         print_rows(rows)
         print("dry run: nothing written to the database")
@@ -288,7 +294,7 @@ def run_logged(args: argparse.Namespace, logger) -> int:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--dry-run", action="store_true", help="send the request and read the queue, skip the INSERT")
+    parser.add_argument("--dry-run", action="store_true", help="send the request and read the queue, skip the INSERT and the Redis write")
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--timeout", type=float, default=60, help="seconds to wait for our answer (default 60)")
     parser.add_argument("--poll", type=float, default=2, help="seconds between queue pickups (default 2)")
